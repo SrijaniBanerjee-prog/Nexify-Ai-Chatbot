@@ -6,9 +6,9 @@ from google.genai import types
 from datetime import datetime
 
 
-st.title("Nexify Ai Chatbot")   #title portion 
+st.title("Nexify Ai Chatbot")   
 
-with st.sidebar:                  #side prompt box
+with st.sidebar:                  
     st.header("Configuration")
 
     api_key = st.text_input(
@@ -21,20 +21,20 @@ with st.sidebar:                  #side prompt box
         ["gemini-2.5-flash","gemini-2.5-pro"]
     )
 
-if "messages" not in st.session_state:              #store chat history
+if "messages" not in st.session_state:              
     st.session_state.messages = []
 
-for message in st.session_state.messages:                 #this used to store messages chat not to mix with current chat response
+for message in st.session_state.messages:                 
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
         st.caption(f"*{message["timestamp"]}*")
 
-if prompt := st.chat_input("What would you like to know?"):         #user prompt box
+if prompt := st.chat_input("What would you like to know?"):         
     if not api_key:
         st.error("Please enter API Key")
         st.stop()
 
-    timestamp = datetime.now().strftime("%Y-%m-%D %H:%M:%S")      #storing as a dictionary later converting to seperate category of list and store the details under that specific category
+    timestamp = datetime.now().strftime("%Y-%m-%D %H:%M:%S")      
     st.session_state.messages.append(
         {
             "role": "user",
@@ -43,14 +43,14 @@ if prompt := st.chat_input("What would you like to know?"):         #user prompt
         }
     )
 
-    with st.chat_message("user"):     #to show user  his own details of his prompt
+    with st.chat_message("user"):     
         st.markdown(prompt)
         st.caption(f"*{timestamp}*")
 
     with st.chat_message("assistant"):
         try:
             contents = []
-            for msg in st.session_state.messages:               #chat history for LLMs
+            for msg in st.session_state.messages:               
                 role = "model"if msg["role"] == "assistant" else "user"
                 contents.append(
                     {
@@ -59,14 +59,12 @@ if prompt := st.chat_input("What would you like to know?"):         #user prompt
                     }
                 )
 
-            client = genai.Client(api_key=api_key)  #now for actually chatting with llm we need the client
+            client = genai.Client(api_key=api_key)  
 
-            response_stream = client.models.generate_content_stream(           #its all about stream to get the fast reply instead of waiting for whole compile process(check about stream word)
+            response_stream = client.models.generate_content_stream(    
                 model = model_name, 
                 contents = contents
-                # config=types.GenerateContentConfig(
-                #     system_instructions = " Talk in Meterorologist lingo."
-                # )
+                
             )
 
             response_placeholder = st.empty()
@@ -90,4 +88,5 @@ if prompt := st.chat_input("What would you like to know?"):         #user prompt
             )
         
         except Exception as e:
+
             st.error(f"Error: {str(e)}")
